@@ -1,0 +1,26 @@
+node_modules/
+backend/data/*.db*
+.env
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Local editor configuration
+.kilo/
+
+# Backup archive
+twiggy-genie-updated.zip
