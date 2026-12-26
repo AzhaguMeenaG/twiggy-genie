@@ -867,7 +867,9 @@ dialog{width:min(500px,94vw);max-height:88vh;overflow:auto;padding:24px;border:1
 
 <script>
 "use strict";
-const API_BASE = location.port === "5500" ? "http://localhost:8080" : "";
+const API_BASE = location.port === "5500"
+  ? "http://localhost:8080"
+  : "https://twiggy-genie-37ey.onrender.com";
 const CITIES=["Bengaluru","Mumbai","Delhi","Hyderabad","Chennai","Pune"];
 const ALLERGENS=[["peanut","Peanut"],["tree_nut","Tree nut"],["dairy","Dairy"],["gluten","Gluten"],["soy","Soy"],["egg","Egg"],["shellfish","Shellfish"]];
 const STARTERS=["Find pizza restaurants","Show affordable options","Food near me"];
