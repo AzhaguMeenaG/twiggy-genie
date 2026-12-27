@@ -122,7 +122,9 @@ Allergen names accepted: `peanut, tree_nut, dairy, gluten, soy, egg, shellfish` 
 | agent | task success | constraint violations | avg tool calls | avg latency |
 |---|---|---|---|---|
 | scripted baseline (historical run on the original 40 single-turn intents; **not an LLM**) | 39/40 (97.5%) | 0 | 1.75 | 0.09 s |
-| Genie + your LLM | **run `npm run eval` with your key and paste the table here** | | | |
+| Genie + gemini-3.5-flash-lite (40 intents) | 36/40 (90.0%) | 0 | 2.48 | 8.97 s | 
+
+Real-LLM run: 266,545 input and 12,524 output tokens, run on the free tier (no price configured). All 4 failures (#1, #15, #22, #29) ended without the expected order preview. #29 asks for chicken biryani in Pune, which the dataset does not have. Details: `backend/evals/results/llm.md`.
 
 That historical baseline is only for the original 40 single-turn intents; it is not a measurement of the newly added 50-scenario set. Its one miss (#29) is a dataset fact: Pune has no chicken biryani, so an agent must offer an alternative. Run the current harness before reporting current baseline or real-LLM metrics. Tokens, latency and cost are reported by the real run (`LLM_PRICE_IN_PER_M` / `LLM_PRICE_OUT_PER_M` convert tokens to ₹/$).
 
@@ -174,8 +176,10 @@ Notes: free Render instances sleep when idle (first request is slow, so open the
 ## Known limits (honest list)
 - ETA: travel = `5 + 3 min/km` from the user's profile location (city centroid if no lat/lng) to the restaurant; constants live in `domain/catalog.ts`. `open_hours` is ignored; `is_open` decides.
 - "Spicy" means `spice_level >= 3` on the dataset's 0–5 scale.
-- The web UI was exercised end to end in a simulated DOM (jsdom), not in a real browser; check layout on your device.
-- Only the scripted baseline has been run through the eval so far; real LLM numbers are yours to generate.
+- Automated web UI tests use a simulated DOM (jsdom); the live app has only had a basic manual check in a real browser.
+- 6 of 71 tests (web UI) currently fail.
+- The real-LLM eval passed 36 of 40 intents; #1, #15, #22 and #29 did not end with the expected order preview.
+- The free Render service sleeps when idle, and the SQLite data resets when it restarts.
 
 ## AI usage log
 | Tool | Used for | How I checked it |
