@@ -155,10 +155,41 @@ export function openAICompatLLM(cfg: { baseUrl: string; apiKey: string; model: s
     async complete(messages, tools, onText) {
       let res: Response | undefined;
       for (let attempt = 0; attempt < 4; attempt++) {
-        res = await fetch(`${cfg.baseUrl.replace(/\/$/, "")}/chat/completions`, {
-          method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${cfg.apiKey}` },
-          body: JSON.stringify({ model: cfg.model, messages, tools: tools.length ? tools : undefined, tool_choice: tools.length ? "auto" : undefined, stream: true, temperature: 0.2 }),
-        });
+        
+try {
+  res = await fetch(`${cfg.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${cfg.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: cfg.model,
+      messages,
+      tools: tools.length ? tools : undefined,
+      tool_choice: tools.length ? "auto" : undefined,
+      stream: true,
+      temperature: 0.2,
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+} catch (error) {
+  const err = error as Error & {
+    cause?: { code?: string; message?: string };
+  };
+
+  console.error("LLM provider connection failed:", {
+    name: err.name,
+    message: err.message,
+    cause: err.cause,
+  });
+
+  throw new LLMRequestError(
+    "LLM_NETWORK",
+    `Provider connection failed: ${err.message}`
+  );
+}
+
         if (res.status === 429 || res.status >= 500) { await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt)); continue; } // free tiers rate-limit
         break;
       }
