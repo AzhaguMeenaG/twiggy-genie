@@ -14,10 +14,19 @@ flowchart LR
   Genie --> LLM[Gemini, Groq, or OpenRouter]
 ```
 
-- Live demo: `<your Render URL>` · MCP endpoint: `<your Render URL>/mcp`
+- Live demo: https://twiggy-genie-web-henna.vercel.app/
+- Backend: https://twiggy-genie-37ey.onrender.com · MCP endpoint: https://twiggy-genie-37ey.onrender.com/mcp
+- The free Render service sleeps when idle, so the first request can be slow. Data resets when it restarts.
 - Docs: [ARCHITECTURE.md](ARCHITECTURE.md) · [20-minute walkthrough + Q&A](docs/WALKTHROUGH.md)
 - Web UI is served by the backend at `/`. Open `http://localhost:5500` only if you run a separate static server; that port talks to the API on `http://localhost:8080`. Same-origin use (including tests) calls `/api` on the page's own host.
 - The restaurant dataset has no dish photos. The frontend bundles locally served, openly licensed Wikimedia Commons photos for selected dishes and uses distinct local illustrations for unmatched dishes. Cart total is the sum of item prices; the UI shows **Delivery: Free** and never adds a delivery charge.
+
+## Test login
+| Email | Password |
+|---|---|
+| `demo@twiggy.test` | `TwiggyDemo123!` |
+
+This is a shared public demo account. You can also sign up with your own.
 
 ## What is built (mapped to the brief)
 
@@ -167,3 +176,8 @@ Notes: free Render instances sleep when idle (first request is slow, so open the
 - "Spicy" means `spice_level >= 3` on the dataset's 0–5 scale.
 - The web UI was exercised end to end in a simulated DOM (jsdom), not in a real browser; check layout on your device.
 - Only the scripted baseline has been run through the eval so far; real LLM numbers are yours to generate.
+
+## AI usage log
+| Tool | Used for | How I checked it |
+|---|---|---|
+| Claude | Debugging the deployed "fetch failed" LLM error; drafting the demo account, data model section and this log format | Tested the live app and demo login in an incognito window |

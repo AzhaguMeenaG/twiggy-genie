@@ -55,6 +55,26 @@ The authenticated `/api/events` stream registers against `orderEvents`, filters 
 - The receipt links to the Orders view. Each active order uses `GET /api/orders/:id/events?token=...` for its live state; the session-wide `GET /api/events?token=...` stream continues to append grouped delivery notes to chat. Both streams authenticate the token and filter updates by user id. Cancellation and reorder use their existing guarded REST endpoints.
 - Tool history is session-local browser state; the per-turn trace starts collapsed with friendly names and an always-visible safety-block badge. Expanding reveals step summaries; technical JSON and Copy are available with the opt-in chat setting or from the Activity drawer (All/Blocked/Errors). Clear removes only the drawer history and does not change server state or the per-message trace.
 
+## Data model
+SQLite; the schema is in `backend/src/db/client.ts`.
+
+```mermaid
+erDiagram
+  users ||--o{ tokens : has
+  users ||--o| user_preferences : has
+  users ||--o| carts : has
+  users ||--o{ cart_items : has
+  users ||--o{ confirmations : receives
+  users ||--o{ orders : places
+  users ||--o{ notifications : receives
+  restaurants ||--o{ dishes : serves
+  restaurants ||--o{ carts : "selected in"
+  restaurants ||--o{ orders : receives
+  dishes ||--o{ cart_items : "added as"
+```
+
+Foreign keys are declared for user ownership and `dishes.restaurant_id`. The other links are by id and handled in code. `orders.items` and `orders.history` are stored as JSON snapshots. Tokens and passwords are stored only as hashes.
+
 ## The confirmation protocol (why the id lives in code)
 ```
 preview_order: validate cart (open? available? safe for profile?) → store {id=cnf_<128-bit random>, user, sha256(cart), total, expires=+10min, used=0}
